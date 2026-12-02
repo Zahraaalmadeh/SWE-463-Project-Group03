@@ -249,6 +249,43 @@ void main() {
     expect(find.text('Please choose a departure date.'), findsNothing);
   });
 
+  testWidgets('names made only of symbols are rejected', (tester) async {
+    await _pumpScreen(tester);
+
+    await tester.enterText(find.byType(TextField), '?!');
+    await tester.tap(find.text('Generate Packing List'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Trip name must include letters or numbers.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a duplicate trip on the same day is rejected', (tester) async {
+    final repository = InMemoryTripRepository();
+    final provider = await _pumpFromLauncher(tester, repository);
+    final now = DateTime.now();
+    await provider.createTrip(
+      name: 'Summer in Santorini',
+      type: TripType.beach,
+      durationDays: 3,
+      departureDate: DateTime(now.year, now.month, now.day),
+      travelerCount: 1,
+    );
+
+    await _fillValidTrip(tester);
+    await tester.tap(find.text('Generate Packing List'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('You already have a trip with this name on this date.'),
+      findsOneWidget,
+    );
+    expect(repository.rows, hasLength(1));
+    expect(find.text('Where are you headed?'), findsOneWidget);
+  });
+
   testWidgets('trip name is capped at the maximum length', (tester) async {
     await _pumpScreen(tester);
 

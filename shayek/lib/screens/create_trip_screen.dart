@@ -206,7 +206,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       context: context,
       initialDate: current == null || current.isBefore(today) ? today : current,
       firstDate: today,
-      lastDate: DateTime(today.year + 5, today.month, today.day),
+      lastDate: TripValidator.latestDepartureDate(today),
       helpText: 'Select departure date',
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
@@ -246,8 +246,18 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
   /// Validates every required input and shows inline errors for any that fail.
   bool _validate() {
-    final nameError = _validateName();
     final dateError = _validateDate();
+    var nameError = _validateName();
+    if (nameError == null && dateError == null) {
+      // Read without listening: duplicates only matter at submit time. The
+      // provider is optional so the form can be shown on its own in tests.
+      final trips = context.read<TripProvider?>()?.trips ?? const <Trip>[];
+      nameError = TripValidator.validateNotDuplicate(
+        name: _nameController.text,
+        departureDate: _departureDate!,
+        existingTrips: trips,
+      );
+    }
     setState(() {
       _nameError = nameError;
       _dateError = dateError;
