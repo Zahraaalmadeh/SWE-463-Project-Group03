@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../database/trip_repository.dart';
 import '../models/trip.dart';
+import '../validation/trip_validator.dart';
 
 /// Owns trip records and coordinates trip CRUD with persistence.
 class TripProvider extends ChangeNotifier {
@@ -73,36 +74,25 @@ class TripProvider extends ChangeNotifier {
     required int travelerCount,
     String? listId,
   }) async {
-    final trimmedName = name.trim();
-    if (trimmedName.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'Trip name cannot be empty.');
+    final nameError = TripValidator.validateName(name);
+    if (nameError != null) {
+      throw ArgumentError.value(name, 'name', nameError);
     }
-
-    if (durationDays < 1) {
-      throw RangeError.value(
-        durationDays,
-        'durationDays',
-        'Must be at least 1.',
-      );
+    final durationError = TripValidator.validateDuration(durationDays);
+    if (durationError != null) {
+      throw RangeError.value(durationDays, 'durationDays', durationError);
     }
-    if (travelerCount < 1) {
-      throw RangeError.value(
-        travelerCount,
-        'travelerCount',
-        'Must be at least 1.',
-      );
+    final travelersError = TripValidator.validateTravelerCount(travelerCount);
+    if (travelersError != null) {
+      throw RangeError.value(travelerCount, 'travelerCount', travelersError);
     }
 
     final trip = Trip(
       id: _newId(),
-      name: trimmedName,
+      name: name.trim(),
       type: type,
       durationDays: durationDays,
-      departureDate: DateTime(
-        departureDate.year,
-        departureDate.month,
-        departureDate.day,
-      ),
+      departureDate: TripValidator.dateOnly(departureDate),
       travelerCount: travelerCount,
       listId: listId,
     );

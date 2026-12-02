@@ -9,6 +9,7 @@ import '../models/packing_template.dart';
 import '../models/trip.dart';
 import '../providers/trip_provider.dart';
 import '../theme/app_theme.dart';
+import '../validation/trip_validator.dart';
 
 /// Collects the details of a new trip before its packing list is generated.
 class CreateTripScreen extends StatefulWidget {
@@ -16,11 +17,11 @@ class CreateTripScreen extends StatefulWidget {
 
   final PackingTemplate? template;
 
-  static const minDurationDays = 1;
-  static const maxDurationDays = 90;
-  static const minTravelers = 1;
-  static const maxTravelers = 20;
-  static const maxNameLength = 60;
+  static const minDurationDays = TripValidator.minDurationDays;
+  static const maxDurationDays = TripValidator.maxDurationDays;
+  static const minTravelers = TripValidator.minTravelers;
+  static const maxTravelers = TripValidator.maxTravelers;
+  static const maxNameLength = TripValidator.maxNameLength;
 
   @override
   State<CreateTripScreen> createState() => _CreateTripScreenState();
@@ -222,21 +223,10 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     });
   }
 
-  String? _validateName() {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) return 'Please enter a trip name.';
-    return null;
-  }
+  String? _validateName() => TripValidator.validateName(_nameController.text);
 
-  String? _validateDate() {
-    final date = _departureDate;
-    if (date == null) return 'Please choose a departure date.';
-    final now = DateTime.now();
-    if (date.isBefore(DateTime(now.year, now.month, now.day))) {
-      return 'Departure date cannot be in the past.';
-    }
-    return null;
-  }
+  String? _validateDate() =>
+      TripValidator.validateDepartureDate(_departureDate);
 
   /// Scrolls the first invalid field into view so its message is visible on
   /// short screens.
@@ -258,20 +248,14 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   bool _validate() {
     final nameError = _validateName();
     final dateError = _validateDate();
-    final durationValid =
-        _durationDays >= CreateTripScreen.minDurationDays &&
-        _durationDays <= CreateTripScreen.maxDurationDays;
-    final travelersValid =
-        _travelerCount >= CreateTripScreen.minTravelers &&
-        _travelerCount <= CreateTripScreen.maxTravelers;
     setState(() {
       _nameError = nameError;
       _dateError = dateError;
     });
     return nameError == null &&
         dateError == null &&
-        durationValid &&
-        travelersValid;
+        TripValidator.validateDuration(_durationDays) == null &&
+        TripValidator.validateTravelerCount(_travelerCount) == null;
   }
 
   Future<void> _submit() async {
