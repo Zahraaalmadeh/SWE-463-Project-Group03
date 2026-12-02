@@ -31,9 +31,13 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   final _nameController = TextEditingController();
   final _nameFieldKey = GlobalKey();
   final _dateFieldKey = GlobalKey();
-  TripType _selectedType = TripType.beach;
-  int _durationDays = 5;
-  int _travelerCount = 2;
+  static const _defaultDurationDays = 5;
+  static const _defaultTravelerCount = 2;
+
+  TripType _initialType = TripType.beach;
+  late TripType _selectedType = _initialType;
+  int _durationDays = _defaultDurationDays;
+  int _travelerCount = _defaultTravelerCount;
   DateTime? _departureDate;
   String? _nameError;
   String? _dateError;
@@ -45,6 +49,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     final template = widget.template;
     if (template != null) {
       _nameController.text = template.name;
+      _initialType = template.type;
       _selectedType = template.type;
     }
   }
@@ -55,8 +60,55 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     super.dispose();
   }
 
+  /// Whether leaving now would throw away input the user has entered.
+  bool get _hasUnsavedChanges =>
+      _nameController.text.trim() != (widget.template?.name ?? '') ||
+      _departureDate != null ||
+      _selectedType != _initialType ||
+      _durationDays != _defaultDurationDays ||
+      _travelerCount != _defaultTravelerCount;
+
+  /// Intercepts Back (header button, system back gesture) so a half-filled
+  /// form is not lost by accident.
+  Future<void> _handlePop(bool didPop, Object? result) async {
+    if (didPop || _isSaving) return;
+    final navigator = Navigator.of(context);
+    if (!_hasUnsavedChanges || await _confirmDiscard()) {
+      if (mounted) navigator.pop();
+    }
+  }
+
+  Future<bool> _confirmDiscard() async {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Discard this trip?'),
+        content: const Text('The details you entered will not be saved.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep editing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    return discard ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: _handlePop,
+      child: _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     return Scaffold(
       backgroundColor: _Palette.background,
       body: SafeArea(

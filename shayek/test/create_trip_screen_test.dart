@@ -359,6 +359,39 @@ void main() {
     expect(find.text('Where are you headed?'), findsOneWidget);
   });
 
+  testWidgets('Back leaves an untouched form without asking', (tester) async {
+    await _pumpFromLauncher(tester, InMemoryTripRepository());
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard this trip?'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('Back on a filled form asks before discarding', (tester) async {
+    final repository = InMemoryTripRepository();
+    await _pumpFromLauncher(tester, repository);
+    await tester.enterText(find.byType(TextField), 'Weekend away');
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this trip?'), findsOneWidget);
+
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Where are you headed?'), findsOneWidget);
+    expect(find.text('Weekend away'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Where are you headed?'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+    expect(repository.rows, isEmpty);
+  });
+
   testWidgets('a save failure keeps the user on the form', (tester) async {
     final repository = InMemoryTripRepository()
       ..failWith = Exception('database unavailable');
