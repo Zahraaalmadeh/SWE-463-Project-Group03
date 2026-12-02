@@ -409,4 +409,25 @@ void main() {
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNotNull);
   });
+  testWidgets('Retry saves the trip once the database recovers', (
+    tester,
+  ) async {
+    final repository = InMemoryTripRepository()
+      ..failWith = Exception('database unavailable');
+    final provider = await _pumpFromLauncher(tester, repository);
+
+    await _fillValidTrip(tester);
+    await tester.tap(find.text('Generate Packing List'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expect(repository.rows, isEmpty);
+
+    repository.failWith = null;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(repository.rows, hasLength(1));
+    expect(provider.trips.single.name, 'Summer in Santorini');
+    expect(find.byType(ChecklistScreen), findsOneWidget);
+  });
 }

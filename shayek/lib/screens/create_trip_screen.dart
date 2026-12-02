@@ -354,8 +354,10 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       if (!mounted) return;
       setState(() => _isSaving = false);
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Could not save your trip. Please try again.'),
+        SnackBar(
+          content: const Text('Could not save your trip. Please try again.'),
+          // The form keeps its input, so retrying resubmits the same trip.
+          action: SnackBarAction(label: 'Retry', onPressed: _submit),
         ),
       );
     }
