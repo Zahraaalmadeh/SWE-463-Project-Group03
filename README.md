@@ -102,8 +102,8 @@ Manual test of the main flow:
 |---|---:|---|---|
 | Naba Alali | 202268320 | Trip creation and form validation | Commits on `create-trip-Naba` (e.g. `dbd4b32`, `cceac8a`) |
 | Rayhanah Alobaid | 202243580 | Home page, navigation, UI design | Commits on `HomePage_Rayhanah` (e.g. `7e56448`, `a66c162`) |
-| Zahra Almadeh | 202254580 | Packing checklist, persistence, family and return checklist logic | PRs #1, #2, #4 (e.g. `a599cbd`, `3bff5f1`) |
-| Atheer Almomtan | 202246520 | Templates (Lists) page | PR #3 (`3eb5633`) |
+| Zahra Almadeh | 202254580 | Packing checklist, persistence, family and return checklist logic | PRs [#1](https://github.com/Zahraaalmadeh/SWE-463-Project-Group03/pull/1), [#2](https://github.com/Zahraaalmadeh/SWE-463-Project-Group03/pull/2), [#4](https://github.com/Zahraaalmadeh/SWE-463-Project-Group03/pull/4) (e.g. `a599cbd`, `3bff5f1`) |
+| Atheer Almomtan | 202246520 | Templates (Lists) page | PR [#3](https://github.com/Zahraaalmadeh/SWE-463-Project-Group03/pull/3) (`3eb5633`) |
 
 ## Repository
 
