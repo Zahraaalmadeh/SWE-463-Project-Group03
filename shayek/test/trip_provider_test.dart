@@ -63,6 +63,36 @@ void main() {
       provider = TripProvider(repository: repository);
     });
 
+    test('deleteTrip removes the trip from memory and storage', () async {
+      final trip = await provider.createTrip(
+        name: 'Weekend away',
+        type: TripType.city,
+        durationDays: 2,
+        departureDate: DateTime.now().add(const Duration(days: 3)),
+        travelerCount: 1,
+      );
+
+      await provider.deleteTrip(trip);
+
+      expect(provider.trips, isEmpty);
+      expect(provider.tripById(trip.id), isNull);
+      expect(repository.rows, isEmpty);
+    });
+
+    test('deleteTrip keeps the trip when the database fails', () async {
+      final trip = await provider.createTrip(
+        name: 'Weekend away',
+        type: TripType.city,
+        durationDays: 2,
+        departureDate: DateTime.now().add(const Duration(days: 3)),
+        travelerCount: 1,
+      );
+      repository.failWith = StateError('db down');
+
+      await expectLater(provider.deleteTrip(trip), throwsStateError);
+      expect(provider.trips.single.id, trip.id);
+    });
+
     test('createTrip saves the trip and exposes it', () async {
       final trip = await provider.createTrip(
         name: '  Summer in Santorini  ',

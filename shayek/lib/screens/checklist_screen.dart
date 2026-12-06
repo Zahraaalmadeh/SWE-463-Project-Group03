@@ -10,6 +10,7 @@ import '../providers/template_provider.dart';
 import '../providers/traveler_provider.dart';
 import '../models/traveler.dart';
 import '../theme/app_theme.dart';
+import '../widgets/delete_trip_dialog.dart';
 import '../widgets/shared_bottom_navigation_bar.dart';
 import '../widgets/text_prompt_dialog.dart';
 
@@ -172,11 +173,17 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         if (action == 'generate') _showGenerateDialog();
         if (action == 'clear') _confirmRemovePacked();
         if (action == 'save-template') _saveAsTemplate();
+        if (action == 'delete-trip') _deleteTrip();
       },
       itemBuilder: (_) => const [
         PopupMenuItem(value: 'generate', child: Text('Regenerate checklist')),
         PopupMenuItem(value: 'clear', child: Text('Remove packed items')),
         PopupMenuItem(value: 'save-template', child: Text('Save as list')),
+        PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'delete-trip',
+          child: Text('Delete trip', style: TextStyle(color: AppColors.error)),
+        ),
       ],
       child: Container(
         width: 48,
@@ -667,6 +674,14 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     );
     if (shouldDelete == true && mounted) {
       context.read<ChecklistProvider>().removeItem(item.id);
+    }
+  }
+
+  Future<void> _deleteTrip() async {
+    final deleted = await confirmAndDeleteTrip(context, _trip);
+    if (deleted && mounted) {
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
     }
   }
 

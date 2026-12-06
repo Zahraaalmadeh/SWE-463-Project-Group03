@@ -6,6 +6,7 @@ import '../models/trip.dart';
 import '../providers/checklist_provider.dart';
 import '../providers/trip_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/delete_trip_dialog.dart';
 import '../widgets/home_trip_card.dart';
 
 const _monthNames = [
@@ -157,6 +158,7 @@ class _TripGrid extends StatelessWidget {
                             .pushNamed(AppRoutes.family, arguments: trip),
                     onReturnChecklist: () => Navigator.of(context)
                         .pushNamed(AppRoutes.returnChecklist, arguments: trip),
+                    onDelete: () => confirmAndDeleteTrip(context, trip),
                   ),
                 ),
               SizedBox(

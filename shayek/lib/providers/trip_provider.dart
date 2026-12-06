@@ -151,6 +151,14 @@ class TripProvider extends ChangeNotifier {
     }
   }
 
+  /// Deletes [trip] from the database and from [trips]. Throws if the delete
+  /// fails, leaving [trips] unchanged.
+  Future<void> deleteTrip(Trip trip) async {
+    await _repository.deleteTrip(trip.id);
+    _trips.removeWhere((item) => item.id == trip.id);
+    notifyListeners();
+  }
+
   String _newId() {
     final suffix = _random
         .nextInt(0x7fffffff)

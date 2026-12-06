@@ -80,6 +80,7 @@ class HomeTripCard extends StatefulWidget {
     this.onTap,
     this.onFamilyMembers,
     this.onReturnChecklist,
+    this.onDelete,
   });
 
   final HomeTrip trip;
@@ -89,6 +90,7 @@ class HomeTripCard extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onFamilyMembers;
   final VoidCallback? onReturnChecklist;
+  final VoidCallback? onDelete;
 
   @override
   State<HomeTripCard> createState() => _HomeTripCardState();
@@ -162,6 +164,7 @@ class _HomeTripCardState extends State<HomeTripCard> {
                                   compact: compact,
                                   onFamilyMembers: widget.onFamilyMembers,
                                   onReturnChecklist: widget.onReturnChecklist,
+                                  onDelete: widget.onDelete,
                                 ),
                               ),
                               const _Perforation(),
@@ -202,6 +205,7 @@ class _TicketBody extends StatelessWidget {
     required this.compact,
     this.onFamilyMembers,
     this.onReturnChecklist,
+    this.onDelete,
   });
 
   final HomeTrip trip;
@@ -209,6 +213,7 @@ class _TicketBody extends StatelessWidget {
   final bool compact;
   final VoidCallback? onFamilyMembers;
   final VoidCallback? onReturnChecklist;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -270,6 +275,13 @@ class _TicketBody extends StatelessWidget {
                 label: 'Return checklist',
                 onPressed: onReturnChecklist,
               ),
+              if (onDelete != null)
+                _CardLink(
+                  icon: Icons.delete_outline,
+                  label: 'Delete trip',
+                  onPressed: onDelete,
+                  color: AppColors.error,
+                ),
             ],
           ),
         ],
@@ -380,11 +392,13 @@ class _CardLink extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.color = AppColors.primary,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +407,7 @@ class _CardLink extends StatelessWidget {
       icon: Icon(icon, size: 16),
       label: Text(label),
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.primary,
+        foregroundColor: color,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         minimumSize: const Size(0, 36),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,

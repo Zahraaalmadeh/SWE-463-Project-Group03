@@ -81,6 +81,15 @@ class ChecklistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Drops a deleted trip's items from memory. The database rows are already
+  /// gone with the trip (ON DELETE CASCADE).
+  void forgetTrip(String tripId) {
+    _allItems.removeWhere((item) => item.tripId == tripId);
+    _failedTripLoads.remove(tripId);
+    if (_selectedTripId == tripId) _selectedTripId = null;
+    notifyListeners();
+  }
+
   Future<void> loadItems(String tripId) async {
     _isLoading = true;
     _errorMessage = null;

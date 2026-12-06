@@ -15,6 +15,10 @@ abstract interface class TripRepository {
   Future<Trip?> getTrip(String id);
 
   Future<void> attachList(String tripId, String? listId);
+
+  /// Deletes the trip. Its packing items and family members go with it
+  /// (ON DELETE CASCADE in [DatabaseService]).
+  Future<void> deleteTrip(String id);
 }
 
 /// Stores trips in the `trips` table created by [DatabaseService].
@@ -77,5 +81,11 @@ class SqfliteTripRepository implements TripRepository {
       where: 'id = ?',
       whereArgs: [tripId],
     );
+  }
+
+  @override
+  Future<void> deleteTrip(String id) async {
+    final database = await _databaseService.database;
+    await database.delete(_table, where: 'id = ?', whereArgs: [id]);
   }
 }

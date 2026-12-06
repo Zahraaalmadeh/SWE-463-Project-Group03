@@ -53,6 +53,12 @@ class InMemoryTripRepository implements TripRepository {
     }
   }
 
+  @override
+  Future<void> deleteTrip(String id) async {
+    _maybeFail();
+    rows.removeWhere((row) => row['id'] == id);
+  }
+
   void _maybeFail() {
     final error = failWith;
     if (error != null) throw error;
